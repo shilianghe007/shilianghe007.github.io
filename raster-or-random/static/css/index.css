@@ -198,3 +198,9 @@ mjx-container[display="true"] {
   margin-top: 5px;
   margin-bottom: 5px;
 }
+
+/* Section headings in ocean blue; the paper title (h1) stays dark gray. */
+h2.title,
+.hero.is-light h2.title {
+  color: #015e97;
+}

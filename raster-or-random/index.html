@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raster or Random? Let the Data Decide</title>
+
+  <meta name="description" content="When does autoregressive order beat random order in generative models? We isolate the effect of generation order and show that the answer depends on the dependency structure of the data.">
+  <meta name="keywords" content="generation order, autoregressive models, masked diffusion models, image generation, language models, linear dynamical systems">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Raster or Random? Let the Data Decide">
+  <meta property="og:description" content="When does autoregressive order beat random order in generative models? We isolate the effect of generation order and show that the answer depends on the dependency structure of the data.">
+  <meta property="og:url" content="https://shilianghe007.github.io/raster-or-random/">
+  <meta property="og:image" content="https://shilianghe007.github.io/raster-or-random/static/images/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Raster or Random? Let the Data Decide">
+  <meta name="twitter:description" content="When does autoregressive order beat random order in generative models? We isolate the effect of generation order and show that the answer depends on the dependency structure of the data.">
+  <meta name="twitter:image" content="https://shilianghe007.github.io/raster-or-random/static/images/social.png">
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+<!-- Title block -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="title is-1 publication-title">Raster or Random? Let the Data Decide</h1>
+
+      <div class="is-size-5 publication-authors">
+        <span class="author-block"><a href="https://shilianghe007.github.io/" target="_blank">Lianghe Shi</a><sup>&dagger;</sup>,</span>
+        <span class="author-block"><a href="https://reengh1.github.io/" target="_blank">GuangChen Li</a><sup>&dagger;</sup>,</span>
+        <span class="author-block"><a href="https://www.huijiezh.com/" target="_blank">Huijie Zhang</a>,</span>
+        <span class="author-block"><a href="https://umjiayx.github.io/" target="_blank">Yixuan Jia</a>,</span>
+        <span class="author-block"><a href="https://qingqu.engin.umich.edu/" target="_blank">Qing Qu</a></span>
+      </div>
+
+      <div class="is-size-5 publication-authors">
+        <span class="author-block">Department of Electrical Engineering and Computer Science, University of Michigan</span><br>
+        <span class="eql-cntrb"><small><sup>&dagger;</sup>Joint first authors</small></span>
+      </div>
+
+      <!-- TODO: when the arXiv link is ready, replace its <span class="button ..." disabled> with
+           <a href="URL" target="_blank" class="external-link button is-normal is-rounded is-dark">
+           and delete "(coming soon)". -->
+      <div class="publication-links" style="margin-top: 1rem;">
+        <span class="link-block">
+          <span class="button is-normal is-rounded is-dark" disabled>
+            <span class="icon"><i class="fas fa-file-pdf"></i></span>
+            <span>arXiv (coming soon)</span>
+          </span>
+        </span>
+        <span class="link-block">
+          <a href="https://github.com/shilianghe007/RasterOrDiffusion" target="_blank"
+             class="external-link button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fab fa-github"></i></span>
+            <span>Code</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Teaser -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <img src="static/images/teaser.png" alt="Left: AR order wins on language and LDS, random order wins on images and shuffled LDS. Right: random order narrows the train-test gap on CIFAR-10 and limits shift accumulation during inference.">
+      <div class="figure-caption">
+        <b>Overview.</b> <b>Left:</b> the dependency structure of the data (arrows) decides which order wins. In language and linear dynamical systems (LDS), dependencies follow the token order, and <span class="order-ar">AR order</span> wins. In images and shuffled LDS, they link distant tokens (e.g., the sun and trunk determine the shadow), and <span class="order-random">random order</span> wins. <b>Right:</b> training and inference have different mechanisms. <i>Training:</i> random order narrows the train&ndash;test gap and lowers the test loss on CIFAR-10, but not on ClimbMix, where there is almost no gap. <i>Inference:</i> one random-order model samples in both orders. &ldquo;Shift spread&rdquo; is the response of later tokens to perturbing one token (cross; gray: not measured). In AR order, the shift grows and some samples collapse; in random order, it stays small.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Abstract -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Autoregressive (AR) and masked diffusion models differ fundamentally in generation order, yet what determines the best order remains unclear. We show that the answer depends on the inner structure of the data. Prior comparisons contrast complete systems that differ in attention pattern, training objective, and decoding schedule at once, so the effect of order alone cannot be isolated. We introduce a unified framework that makes order the only variable: a shared causal-attention architecture takes the token order as an explicit input, holds everything else fixed, and decouples the training order from the inference order. Linear dynamical systems (LDS) and their shuffled counterpart further provide controlled proxies whose dependencies are aligned or misaligned with the token order. Across modalities, the AR order wins on language and ordinary LDS, whereas the random order wins on images and shuffled LDS. To reveal the underlying mechanisms, we decouple training and inference stages and reveal two distinct mechanisms: during training, order diversity acts as data augmentation on image-like data but not on language; during inference, scattered orders prevent the accumulation of shift along the generation trajectory. An information-theoretic analysis on LDS explains how the augmentation benefit depends on the data dependency structure. These results clarify when and why each order succeeds and guide the choice of order for a given modality.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Framework -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body has-text-centered">
+      <div style="margin-top: 40px;"></div>
+      <h2 class="title is-3">A Framework Where Order Is the Only Variable</h2>
+      <hr>
+      <img src="static/images/framework.png" alt="Unified architecture: tokens are permuted into the training order, a causal transformer predicts the next token, and inference follows its own order.">
+      <div class="figure-caption">
+        <b>The unified architecture.</b> <b>(a)</b> Training: the tokens are permuted into the order \(\Pi_t\). Each carries an identity embedding (where it comes from) and a target embedding (which position to predict next). <b>(b)</b> Inference: the sequence grows one token per step, following an inference order that can differ from the training order. <b>(c)</b> Only the output head depends on the modality: image patches are generated by iterative denoising, text tokens are sampled from a categorical distribution, and LDS tokens from a Gaussian.
+      </div>
+      <div class="figure-caption">
+        Fixing the order to left-to-right recovers the AR objective. Drawing a new random order for every sample recovers the any-order objective of single-token masked diffusion. Everything else, including attention pattern, parameter count, and number of generation steps, stays the same.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Observation 1 -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body has-text-centered">
+      <h2 class="title is-3">The Best Order Depends on the Data</h2>
+      <hr>
+      <div class="figure-caption">
+        We train one model per order and generate in the same order. <span class="order-ar">AR order</span> wins on language and on LDS, whose dependencies follow the token order. <span class="order-random">Random order</span> wins on images and on shuffled LDS, which applies one fixed permutation to the LDS tokens and so breaks that alignment.
+      </div>
+      <div class="table-container">
+        <table class="table results-table">
+          <thead>
+            <tr>
+              <th>Training and<br>inference order</th>
+              <th>Language<br>ClimbMix, MAUVE &uarr;</th>
+              <th>LDS<br>reverse KL &darr;</th>
+              <th>Images<br>CIFAR-10, FID &darr;</th>
+              <th>Shuffled LDS<br>reverse KL &darr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th class="order-ar">AR</th><td class="best">0.868</td><td class="best">0.031</td><td>23.17</td><td>0.079</td></tr>
+            <tr><th>Reverse</th><td>0.810</td><td>0.044</td><td>20.4</td><td>0.088</td></tr>
+            <tr><th>Fixed-random</th><td>0.067</td><td>0.083</td><td>23.09</td><td>0.080</td></tr>
+            <tr><th class="order-random">Random</th><td>0.653</td><td>0.044</td><td class="best">14.26</td><td class="best">0.038</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="figure-caption">
+        <b>End-to-end generation quality with matched training and inference orders.</b> Random order draws a new permutation for every sample; fixed-random order shares one permutation across all samples. Shading marks the best order in each column. Real text scores 0.89 MAUVE. The paper reports all 16 combinations of training and inference order.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Training stage -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body has-text-centered">
+      <h2 class="title is-3">Training: Random Order Is Data Augmentation for Images</h2>
+      <hr>
+      <img src="static/images/training.png" alt="Training and test loss on CIFAR-10 against training-set size, and forward KL on ordinary and shuffled LDS against model capacity and dependency span.">
+      <div class="figure-caption">
+        <b>(a, d)</b> Training (solid) and test (dashed) loss on CIFAR-10 versus training-set size, for the AR model (a) and the random model (d), grouped by masked fraction \(f\). The gap closes with far fewer images under random order. <b>(b, e)</b> Test forward KL versus model capacity. On shuffled LDS, random order overtakes AR once the model is large enough; on ordinary LDS, it never reaches the best AR model. <b>(c)</b> Test forward KL as the data goes from ordinary LDS (span 0) to fully shuffled (span around 1). The advantage switches from AR to random order in between. Legend labels read training order&ndash;inference order.
+      </div>
+      <div class="figure-caption">
+        <b>Images.</b> On CIFAR-10, the random model has a higher training loss than the AR model (0.041 vs. 0.032) but a lower test loss (0.054 vs. 0.064, each in its own order). On ImageNet-100 at 256&times;256, its train&ndash;test gap is about three times smaller, and its FID is 20.51 against 50.90 for AR.
+      </div>
+      <div class="figure-caption">
+        <b>Language.</b> There is almost no train&ndash;test gap to close. When both are evaluated in AR order, the AR model reaches a better test loss than the random model (0.706 vs. 0.907 bits per byte), because the random model must also learn many additional factorizations.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Inference stage -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body has-text-centered">
+      <h2 class="title is-3">Inference: Scattered Orders Mitigate Shift Accumulation</h2>
+      <hr>
+      <img src="static/images/samples.png" alt="CIFAR-10 samples from one random-order model: several AR-order samples collapse to near-constant images, random-order samples do not.">
+      <div class="figure-caption">
+        <b>One model, two inference orders.</b> Samples of the random-order CIFAR-10 model under <b>(a)</b> AR and <b>(b)</b> random inference order. Each column shares the class label and sampling seed. Red frames mark collapsed samples (near-constant images).
+      </div>
+      <div class="figure-caption">
+        This model has nearly the same test loss under every inference order, yet its FID ranges from 14 to 40. To see why, we perturb one token during generation and measure how far the later tokens move. The mean response \(\bar R\), in units of the perturbation, ranks the four orders exactly as FID does.
+      </div>
+      <div class="table-container">
+        <table class="table results-table">
+          <thead>
+            <tr><th>Inference order</th><th>Shift accumulation \(\bar R\) &darr;</th><th>FID &darr;</th></tr>
+          </thead>
+          <tbody>
+            <tr><th class="order-random">Random</th><td class="best">1.52</td><td class="best">14.26</td></tr>
+            <tr><th>Fixed-random</th><td class="best">1.48</td><td class="best">14.25</td></tr>
+            <tr><th>Reverse</th><td>5.40</td><td>28.45</td></tr>
+            <tr><th class="order-ar">AR</th><td>6.50</td><td>40.33</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="figure-caption">
+        <b>Shift accumulation and FID of the random-order CIFAR-10 model.</b> Shading marks the two scattered orders.
+      </div>
+      <div class="figure-caption">
+        Fixed-random order does as well as random order here, so at inference the benefit comes from the scattered geometry of the order, not from its diversity. The same pattern holds for the official bidirectional MAR-L on ImageNet 256&times;256: FID is 2.64&ndash;2.72 for scattered orders and 4.57&ndash;7.35 for scan orders.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Theory -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body has-text-centered">
+      <h2 class="title is-3">Why Alignment Changes the Benefit of Random Order</h2>
+      <hr>
+      <div class="figure-caption">
+        We analyze a simplified model on LDS that predicts each token from the one before it in the training order. Training then amounts to estimating the conditional distribution between tokens that are \(k\) steps apart. For each \(k\), the Cram&eacute;r&ndash;Rao inequality gives a lower bound \(\mathcal{B}_k\) on the leading term of the estimation error (in KL). For any finite number of epochs \(E > 1\),
+      </div>
+      <div class="figure-caption">
+        \[
+        \begin{aligned}
+        \text{shuffled LDS:}\quad & \mathcal{B}^{\mathrm{rand}}_{k}(E) < \mathcal{B}^{\mathrm{AR}}_{k} \quad \text{for all } 1 \le k < T,\\[4pt]
+        \text{ordinary LDS:}\quad & \mathcal{B}^{\mathrm{AR}}_{1} < \mathcal{B}^{\mathrm{rand}}_{1}(E).
+        \end{aligned}
+        \]
+      </div>
+      <div class="figure-caption">
+        On shuffled LDS, random orders expose the model to more distinct token pairs at every distance, which gives the estimator more Fisher information. On ordinary LDS, generating in AR order only needs \(k = 1\), and AR training already spends all of its data on exactly those pairs.
+      </div>
+      <img src="static/images/theory.png" alt="Test forward KL against model size with one-token context: AR training is lower on ordinary LDS, random-order training is lower on shuffled LDS for all but the smallest model." style="max-width: 760px; width: 100%; margin-top: 1.5rem;">
+      <div class="figure-caption">
+        <b>Experiments in the same one-token setting.</b> Test forward KL versus model size, evaluated in AR order. AR training is better on ordinary LDS <b>(a)</b>, and random-order training is better on shuffled LDS <b>(b)</b> once the model is large enough. The theorem compares lower bounds rather than realized errors, so these runs check that the trend carries over.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BibTeX -->
+<!-- TODO: add the arXiv number to the journal field once it is assigned. -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@article{shi2026rasterorrandom,
+  title={Raster or Random? Let the Data Decide},
+  author={Shi, Lianghe and Li, GuangChen and Zhang, Huijie and Jia, Yixuan and Qu, Qing},
+  journal={arXiv preprint},
+  year={2026}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+            You are free to borrow the contents of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

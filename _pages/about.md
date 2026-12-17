@@ -18,7 +18,7 @@ systems, with the goal of building models that remain reliable under distributio
 attacks.
 
 # Recent News
-* 12/16/2026: [Raster or Random](https://arxiv.org/abs/2612.26031) (generation order in autoregressive and masked diffusion models) released on **arXiv**.
+* 12/17/2026: [Raster or Random](https://arxiv.org/abs/2612.26031) (generation order in autoregressive and masked diffusion models) accepted by **ICLR 2027**.
 * 5/14/2026: [ForcingDAS](https://arxiv.org/abs/2605.14285) (data assimilation via diffusion forcing) released on **arXiv**.
 * 4/30/2026: [Evaluating diffusion representations via self-supervision](https://arxiv.org/abs/2606.09718) accepted by **ICML 2026**.
 * 1/25/2026: [Balanced representations for diffusion generalization](https://arxiv.org/pdf/2512.20963) accepted by **ICLR 2026**.
@@ -29,7 +29,7 @@ attacks.
 <!-- \* indicates equal contribution -->
 
 <b>[Raster or Random? Let the Data Decide](https://arxiv.org/abs/2612.26031)</b><br>
-<b>Lianghe Shi\*</b>, GuangChen Li\*, Huijie Zhang, Yixuan Jia, Qing Qu. <br> <b>arXiv preprint</b>. <br> [Website](https://shilianghe007.github.io/raster-or-random/)
+<b>Lianghe Shi\*</b>, GuangChen Li\*, Huijie Zhang, Yixuan Jia, Qing Qu. <br> <b>ICLR 2027</b>. <br> [Website](https://shilianghe007.github.io/raster-or-random/)
 
 <b>[A Closer Look at Model Collapse: From a Generalization-to-Memorization Perspective](https://arxiv.org/abs/2509.16499)</b><br>
 <b>Lianghe Shi\*</b>, Meng Wu\*, Huijie Zhang, Zekai Zhang, Molei Tao, Qing Qu. <br> <b>ICML 2025 Workshop (<span style="color:red;">Oral</span>) and NeurIPS 2025 (<span style="color:blue;">Spotlight</span>)</b>. <br> [Website](https://shilianghe007.github.io//model-collapse/index.html)

@@ -7,6 +7,9 @@ author_profile: true
 
 <!-- \* indicates equal contribution -->
 
+<b>[Raster or Random? Let the Data Decide](https://arxiv.org/abs/2612.26031)</b><br>
+<b>Lianghe Shi\*</b>, GuangChen Li\*, Huijie Zhang, Yixuan Jia, Qing Qu. <br> <b>arXiv preprint</b>. <br> [Website](https://shilianghe007.github.io/raster-or-random/)
+
 <b>[A Closer Look at Model Collapse: From a Generalization-to-Memorization Perspective](https://arxiv.org/abs/2509.16499)</b><br>
 <b>Lianghe Shi\*</b>, Meng Wu\*, Huijie Zhang, Zekai Zhang, Molei Tao, Qing Qu. <br> <b>ICML 2025 Workshop (<span style="color:red;">Oral</span>) and NeurIPS 2025 (<span style="color:blue;">Spotlight</span>)</b>. <br> [Website](https://shilianghe007.github.io//model-collapse/index.html)
 
